@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>u-he UHM Envelope Visual Editor</title>
+<style>
+  :root {
+    --bg: #121417;
+    --panel: #1b1f24;
+    --panel-border: #2c323b;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --success: #10b981;
+    --grid: #262b33;
+    --grid-major: #373e47;
+    --wave: #38bdf8;
+    --wave-fill: rgba(56, 189, 248, 0.12);
+    --point: #f59e0b;
+    --point-active: #ffffff;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 20px;
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+  }
+  .container {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  header .badge {
+    font-size: 0.75rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: var(--text-muted);
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: var(--panel);
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    align-items: center;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .control-group label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  select, button, input[type="number"] {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  select:hover, button:hover {
+    border-color: var(--accent);
+  }
+  button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .canvas-wrapper {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 12px;
+    user-select: none;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 320px;
+    background: var(--bg);
+    border-radius: 6px;
+    cursor: crosshair;
+  }
+  .canvas-hint {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+  .table-panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    overflow-x: auto;
+  }
+  .table-panel h2 {
+    margin: 0 0 10px 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  th, td {
+    padding: 6px 8px;
+    text-align: center;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  th {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  td input[type="number"] {
+    width: 82px;
+    text-align: right;
+    cursor: text;
+    padding: 4px 6px;
+  }
+  .output-panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .output-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .output-header span {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .copy-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    padding: 6px 14px;
+  }
+  .copy-btn:hover {
+    background: var(--accent-hover);
+  }
+  .copy-btn.copied {
+    background: var(--success);
+    border-color: var(--success);
+  }
+  pre {
+    margin: 0;
+    background: var(--bg);
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid var(--panel-border);
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    color: #a5d6ff;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>u-he UHM Envelope Visual Editor</h1>
+    <span class="badge">Max 8 Segments (L0–L8) / Standalone Tool</span>
+  </header>
+
+  <div class="controls-bar">
+    <div class="control-group">
+      <label for="segCount">セグメント数:</label>
+      <select id="segCount">
+        <option value="2">2 (L0–L2)</option>
+        <option value="3">3 (L0–L3)</option>
+        <option value="4">4 (L0–L4)</option>
+        <option value="5">5 (L0–L5)</option>
+        <option value="6">6 (L0–L6)</option>
+        <option value="7">7 (L0–L7)</option>
+        <option value="8" selected>8 (L0–L8)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="curveSelect">Curve (一括指定):</label>
+      <select id="curveSelect">
+        <option value="linear" selected>linear (直線)</option>
+        <option value="exponential">exponential (指数)</option>
+        <option value="logarithmic">logarithmic (対数)</option>
+        <option value="quadric">quadric (二次曲線)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>時間軸モード:</label>
+      <button id="modePhase" class="active">phase (0.0–1.0)</button>
+      <button id="modeIndex">index (×2048)</button>
+    </div>
+
+    <div class="control-group">
+      <label>Y軸範囲:</label>
+      <button id="rangeBipolar" class="active">-1.0 〜 +1.0</button>
+      <button id="rangeUnipolar">0.0 〜 +1.0</button>
+      <button id="rangeCeiling">0.0 〜 +16.0 (天井)</button>
+    </div>
+
+    <div class="control-group">
+      <label for="presetSelect">プリセット:</label>
+      <select id="presetSelect">
+        <option value="">-- 選択 --</option>
+        <option value="maxPeaks">5頂点4谷 (Max 8 Seg)</option>
+        <option value="triangle">基本三角波 (Triangle)</option>
+        <option value="stepPulse">垂直エッジ・パルス</option>
+        <option value="decay">減衰エンベロープ</option>
+        <option value="asymmetric">非対称シェイパー用</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas id="envCanvas"></canvas>
+    <div class="canvas-hint">
+      <span>ドラッグでポイント移動 / Shift+ドラッグで時間(T)固定・レベル(L)のみ調整</span>
+      <span id="coordReadout">T Total: 1.000</span>
+    </div>
+  </div>
+
+  <div class="table-panel">
+    <h2>
+      <span>数値直接編集 (L0–L8 / T1–T8)</span>
+      <button id="normalizeTimeBtn" style="font-size:0.75rem; padding:4px 8px;">時間合計を 1.0 (または 2048) に正規化</button>
+    </h2>
+    <table>
+      <thead>
+        <tr id="tableHeadRow"></tr>
+      </thead>
+      <tbody>
+        <tr id="tableLevelRow"></tr>
+        <tr id="tableTimeRow"></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="output-panel">
+    <div class="output-header">
+      <span>生成された UHM スクリプト</span>
+      <button class="copy-btn" id="copyBtn">コードをコピー</button>
+    </div>
+    <pre id="codeOutput"></pre>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('envCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // State
+  let segCount = 8;
+  let curve = 'linear';
+  let timeMode = 'phase'; // 'phase' | 'index'
+  let yRange = 'bipolar'; // 'bipolar' (-1..1) | 'unipolar' (0..1) | 'ceiling' (0..16)
+
+  // Normalized internal points: array of { t: cumulative 0..1, l: level }
+  // Length = segCount + 1 (L0 .. L_segCount)
+  let points = [
+    { t: 0.000, l: 0.0 },
+    { t: 0.125, l: 1.0 },
+    { t: 0.250, l: 0.0 },
+    { t: 0.375, l: 1.0 },
+    { t: 0.500, l: 0.0 },
+    { t: 0.625, l: 1.0 },
+    { t: 0.750, l: 0.0 },
+    { t: 0.875, l: 1.0 },
+    { t: 1.000, l: 0.0 }
+  ];
+
+  let draggingIdx = -1;
+  let hoverIdx = -1;
+
+  function getYBounds() {
+    if (yRange === 'bipolar') return { min: -1, max: 1 };
+    if (yRange === 'unipolar') return { min: 0, max: 1 };
+    return { min: 0, max: 16 };
+  }
+
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function evalSegmentCurve(u, type) {
+    // u in [0, 1]
+    if (type === 'exponential') {
+      return (Math.exp(3 * u) - 1) / (Math.exp(3) - 1);
+    } else if (type === 'logarithmic') {
+      return Math.log(1 + 9 * u) / Math.log(10);
+    } else if (type === 'quadric') {
+      return u * u;
+    }
+    return u;
+  }
+
+  function draw() {
+    const w = canvas.getBoundingClientRect().width;
+    const h = canvas.getBoundingClientRect().height;
+    const pad = { left: 44, right: 20, top: 20, bottom: 26 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const { min: yMin, max: yMax } = getYBounds();
+    const toX = (t) => pad.left + t * plotW;
+    const toY = (l) => pad.top + (1 - (l - yMin) / (yMax - yMin)) * plotH;
+
+    // Grid
+    ctx.lineWidth = 1;
+    ctx.font = '11px monospace';
+    ctx.fillStyle = '#8b949e';
+
+    // Vertical grid (8 divisions)
+    for (let i = 0; i <= 8; i++) {
+      const gx = pad.left + (plotW * i) / 8;
+      ctx.strokeStyle = (i === 0 || i === 4 || i === 8) ? '#373e47' : '#262b33';
+      ctx.beginPath();
+      ctx.moveTo(gx, pad.top);
+      ctx.lineTo(gx, pad.top + plotH);
+      ctx.stroke();
+
+      const labelVal = timeMode === 'phase' ? (i / 8).toFixed(2) : Math.round((i / 8) * 2048);
+      ctx.textAlign = 'center';
+      ctx.fillText(labelVal, gx, pad.top + plotH + 16);
+    }
+
+    // Horizontal grid
+    const ySteps = 4;
+    for (let i = 0; i <= ySteps; i++) {
+      const val = yMin + ((yMax - yMin) * i) / ySteps;
+      const gy = toY(val);
+      ctx.strokeStyle = (Math.abs(val) < 1e-6) ? '#4b5563' : '#262b33';
+      ctx.beginPath();
+      ctx.moveTo(pad.left, gy);
+      ctx.lineTo(pad.left + plotW, gy);
+      ctx.stroke();
+
+      ctx.textAlign = 'right';
+      ctx.fillText(val.toFixed(yRange === 'ceiling' ? 0 : 1), pad.left - 8, gy + 4);
+    }
+
+    // Envelope Curve Path
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+
+    ctx.beginPath();
+    const zeroY = toY(clamp(0, yMin, yMax));
+    ctx.moveTo(toX(points[0].t), zeroY);
+    ctx.lineTo(toX(points[0].t), toY(points[0].l));
+
+    for (let i = 0; i < segCount; i++) {
+      const p0 = points[i];
+      const p1 = points[i + 1];
+      const dt = p1.t - p0.t;
+      if (dt <= 1e-6) {
+        ctx.lineTo(toX(p1.t), toY(p1.l));
+      } else {
+        const steps = 32;
+        for (let s = 1; s <= steps; s++) {
+          const u = s / steps;
+          const shapedU = evalSegmentCurve(u, curve);
+          const curT = p0.t + dt * u;
+          const curL = p0.l + (p1.l - p0.l) * shapedU;
+          ctx.lineTo(toX(curT), toY(curL));
+        }
+      }
+    }
+    ctx.stroke();
+
+    // Fill under curve
+    ctx.lineTo(toX(points[segCount].t), zeroY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Control Points
+    for (let i = 0; i <= segCount; i++) {
+      const px = toX(points[i].t);
+      const py = toY(points[i].l);
+      const isActive = (i === draggingIdx || i === hoverIdx);
+
+      ctx.beginPath();
+      ctx.arc(px, py, isActive ? 7 : 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = isActive ? '#ffffff' : '#f59e0b';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#121417';
+      ctx.stroke();
+
+      // Point index label
+      ctx.fillStyle = '#e6edf3';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`L${i}`, px, py - 10);
+    }
+  }
+
+  function formatNum(v, decimals = 4) {
+    return parseFloat(v.toFixed(decimals)).toString();
+  }
+
+  function updateCodeAndTable() {
+    const scale = timeMode === 'index' ? 2048 : 1;
+    let parts = [`Envelope L0=${formatNum(points[0].l)}`];
+    let totalT = 0;
+
+    for (let i = 1; i <= segCount; i++) {
+      const rawDt = Math.max(0, points[i].t - points[i - 1].t);
+      const dt = timeMode === 'index' ? Math.round(rawDt * 2048) : rawDt;
+      totalT += dt;
+      parts.push(`T${i}=${formatNum(dt)}`);
+      parts.push(`L${i}=${formatNum(points[i].l)}`);
+    }
+
+    if (curve !== 'linear') {
+      parts.push(`curve=${curve}`);
+    }
+
+    const waveCall = timeMode === 'index' ? 'Wave "env(index)"' : 'Wave "env(phase)"';
+    document.getElementById('codeOutput').textContent = `${parts.join(' ')}
+${waveCall}`;
+    document.getElementById('coordReadout').textContent =
+      timeMode === 'index'
+        ? `Total T: ${totalT} / 2048 samples`
+        : `Total T: ${totalT.toFixed(3)} (Phase 0.0–1.0)`;
+
+    renderTable();
+    draw();
+  }
+
+  function renderTable() {
+    const headRow = document.getElementById('tableHeadRow');
+    const levelRow = document.getElementById('tableLevelRow');
+    const timeRow = document.getElementById('tableTimeRow');
+
+    headRow.innerHTML = '<th>項目</th>';
+    levelRow.innerHTML = '<td><strong>Level (L)</strong></td>';
+    timeRow.innerHTML = '<td><strong>Delta Time (T)</strong></td>';
+
+    const { min: yMin, max: yMax } = getYBounds();
+
+    for (let i = 0; i <= segCount; i++) {
+      headRow.innerHTML += `<th>P${i} (L${i}${i > 0 ? `/T${i}` : ''})</th>`;
+
+      const lCell = document.createElement('td');
+      const lInput = document.createElement('input');
+      lInput.type = 'number';
+      lInput.step = yRange === 'ceiling' ? '0.5' : '0.05';
+      lInput.min = yMin;
+      lInput.max = yMax;
+      lInput.value = formatNum(points[i].l, 4);
+      lInput.addEventListener('change', (e) => {
+        points[i].l = clamp(parseFloat(e.target.value) || 0, yMin, yMax);
+        updateCodeAndTable();
+      });
+      lCell.appendChild(lInput);
+      levelRow.appendChild(lCell);
+
+      const tCell = document.createElement('td');
+      if (i === 0) {
+        tCell.textContent = '-';
+        tCell.style.color = '#8b949e';
+      } else {
+        const tInput = document.createElement('input');
+        tInput.type = 'number';
+        tInput.step = timeMode === 'index' ? '1' : '0.01';
+        tInput.min = '0';
+        const rawDt = Math.max(0, points[i].t - points[i - 1].t);
+        tInput.value = timeMode === 'index' ? Math.round(rawDt * 2048) : formatNum(rawDt, 4);
+        tInput.addEventListener('change', (e) => {
+          let val = Math.max(0, parseFloat(e.target.value) || 0);
+          const normDt = timeMode === 'index' ? val / 2048 : val;
+          const diff = normDt - (points[i].t - points[i - 1].t);
+          for (let j = i; j <= segCount; j++) {
+            points[j].t = clamp(points[j].t + diff, 0, 1);
+          }
+          updateCodeAndTable();
+        });
+        tCell.appendChild(tInput);
+      }
+      timeRow.appendChild(tCell);
+    }
+  }
+
+  // Mouse interaction on Canvas
+  function getCanvasCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    const pad = { left: 44, right: 20, top: 20, bottom: 26 };
+    const plotW = rect.width - pad.left - pad.right;
+    const plotH = rect.height - pad.top - pad.bottom;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    return { x, y, pad, plotW, plotH };
+  }
+
+  canvas.addEventListener('mousedown', (e) => {
+    const { x, y, pad, plotW, plotH } = getCanvasCoords(e);
+    const { min: yMin, max: yMax } = getYBounds();
+
+    let bestDist = 18;
+    let found = -1;
+    for (let i = 0; i <= segCount; i++) {
+      const px = pad.left + points[i].t * plotW;
+      const py = pad.top + (1 - (points[i].l - yMin) / (yMax - yMin)) * plotH;
+      const d = Math.hypot(x - px, y - py);
+      if (d < bestDist) {
+        bestDist = d;
+        found = i;
+      }
+    }
+    draggingIdx = found;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    const { x, y, pad, plotW, plotH } = getCanvasCoords(e);
+    const { min: yMin, max: yMax } = getYBounds();
+
+    if (draggingIdx !== -1) {
+      const normY = 1 - clamp((y - pad.top) / plotH, 0, 1);
+      points[draggingIdx].l = yMin + normY * (yMax - yMin);
+
+      if (!e.shiftKey && draggingIdx > 0) {
+        const normX = clamp((x - pad.left) / plotW, 0, 1);
+        const minT = points[draggingIdx - 1].t;
+        const maxT = draggingIdx < segCount ? points[draggingIdx + 1].t : 1.0;
+        points[draggingIdx].t = clamp(normX, minT, maxT);
+      }
+      updateCodeAndTable();
+    } else {
+      let bestDist = 16;
+      let found = -1;
+      for (let i = 0; i <= segCount; i++) {
+        const px = pad.left + points[i].t * plotW;
+        const py = pad.top + (1 - (points[i].l - yMin) / (yMax - yMin)) * plotH;
+        const d = Math.hypot(x - px, y - py);
+        if (d < bestDist) {
+          bestDist = d;
+          found = i;
+        }
+      }
+      if (found !== hoverIdx) {
+        hoverIdx = found;
+        canvas.style.cursor = found !== -1 ? 'grab' : 'crosshair';
+        draw();
+      }
+    }
+  });
+
+  window.addEventListener('mouseup', () => {
+    draggingIdx = -1;
+  });
+
+  // Controls Listeners
+  document.getElementById('segCount').addEventListener('change', (e) => {
+    const newCount = parseInt(e.target.value, 10);
+    const newPoints = [];
+    for (let i = 0; i <= newCount; i++) {
+      if (i < points.length) {
+        newPoints.push({ ...points[i] });
+      } else {
+        newPoints.push({ t: i / newCount, l: 0 });
+      }
+    }
+    segCount = newCount;
+    points = newPoints;
+    updateCodeAndTable();
+  });
+
+  document.getElementById('curveSelect').addEventListener('change', (e) => {
+    curve = e.target.value;
+    updateCodeAndTable();
+  });
+
+  document.getElementById('modePhase').addEventListener('click', () => {
+    timeMode = 'phase';
+    document.getElementById('modePhase').classList.add('active');
+    document.getElementById('modeIndex').classList.remove('active');
+    updateCodeAndTable();
+  });
+
+  document.getElementById('modeIndex').addEventListener('click', () => {
+    timeMode = 'index';
+    document.getElementById('modeIndex').classList.add('active');
+    document.getElementById('modePhase').classList.remove('active');
+    updateCodeAndTable();
+  });
+
+  function setYRange(mode) {
+    yRange = mode;
+    document.getElementById('rangeBipolar').classList.toggle('active', mode === 'bipolar');
+    document.getElementById('rangeUnipolar').classList.toggle('active', mode === 'unipolar');
+    document.getElementById('rangeCeiling').classList.toggle('active', mode === 'ceiling');
+    const { min, max } = getYBounds();
+    points.forEach(p => { p.l = clamp(p.l, min, max); });
+    updateCodeAndTable();
+  }
+
+  document.getElementById('rangeBipolar').addEventListener('click', () => setYRange('bipolar'));
+  document.getElementById('rangeUnipolar').addEventListener('click', () => setYRange('unipolar'));
+  document.getElementById('rangeCeiling').addEventListener('click', () => setYRange('ceiling'));
+
+  document.getElementById('normalizeTimeBtn').addEventListener('click', () => {
+    const maxT = points[segCount].t;
+    if (maxT > 0) {
+      points.forEach(p => { p.t = p.t / maxT; });
+      updateCodeAndTable();
+    }
+  });
+
+  document.getElementById('presetSelect').addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (!val) return;
+    if (val === 'maxPeaks') {
+      segCount = 8;
+      curve = 'linear';
+      setYRange('unipolar');
+      points = [
+        { t: 0.000, l: 0 }, { t: 0.125, l: 1 }, { t: 0.250, l: 0 },
+        { t: 0.375, l: 1 }, { t: 0.500, l: 0 }, { t: 0.625, l: 1 },
+        { t: 0.750, l: 0 }, { t: 0.875, l: 1 }, { t: 1.000, l: 0 }
+      ];
+    } else if (val === 'triangle') {
+      segCount = 2;
+      curve = 'linear';
+      setYRange('bipolar');
+      points = [
+        { t: 0.0, l: -1 }, { t: 0.5, l: 1 }, { t: 1.0, l: -1 }
+      ];
+    } else if (val === 'stepPulse') {
+      segCount = 6;
+      curve = 'linear';
+      setYRange('unipolar');
+      points = [
+        { t: 0.0, l: 0 }, { t: 0.25, l: 0 }, { t: 0.25, l: 1 },
+        { t: 0.5, l: 1 }, { t: 0.5, l: 0 }, { t: 0.75, l: 0 }, { t: 0.75, l: 1 }
+      ];
+    } else if (val === 'decay') {
+      segCount = 2;
+      curve = 'exponential';
+      setYRange('unipolar');
+      points = [
+        { t: 0.0, l: 0 }, { t: 0.05, l: 1 }, { t: 1.0, l: 0 }
+      ];
+    } else if (val === 'asymmetric') {
+      segCount = 8;
+      curve = 'exponential';
+      setYRange('unipolar');
+      points = [
+        { t: 0.000, l: 0.0 }, { t: 0.250, l: 0.8 }, { t: 0.250, l: 0.0 },
+        { t: 0.375, l: 0.7 }, { t: 0.475, l: 0.0 }, { t: 0.575, l: 0.5 },
+        { t: 0.675, l: 0.0 }, { t: 0.675, l: 0.0 }, { t: 0.800, l: 0.5 }
+      ];
+    }
+    document.getElementById('segCount').value = segCount;
+    document.getElementById('curveSelect').value = curve;
+    updateCodeAndTable();
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const text = document.getElementById('codeOutput').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'コピー完了!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'コードをコピー';
+        btn.classList.remove('copied');
+      }, 1500);
+    });
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  updateCodeAndTable();
+})();
+</script>
+</body>
+</html>
