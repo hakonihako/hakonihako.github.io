@@ -343,14 +343,17 @@
     draw();
   }
 
-  function evalSegmentCurve(u, type) {
+function evalSegmentCurve(u, type) {
     // u in [0, 1]
     if (type === 'exponential') {
-      return (Math.exp(3 * u) - 1) / (Math.exp(3) - 1);
+      // 最初に急激に変化し、目標値に向かってゆっくり減速（RC充放電カーブ）
+      return (1 - Math.exp(-3 * u)) / (1 - Math.exp(-3));
     } else if (type === 'logarithmic') {
-      return Math.log(1 + 9 * u) / Math.log(10);
+      // 最初はゆっくり動き、目標値に向かって後半で急激に加速（exponentialの対称カーブ）
+      return (Math.exp(3 * u) - 1) / (Math.exp(3) - 1);
     } else if (type === 'quadric') {
-      return u * u;
+      // 目標値（頂点・谷）に到達する瞬間に傾きが0になる放物線
+      return 1 - (1 - u) * (1 - u);
     }
     return u;
   }
@@ -723,7 +726,7 @@ ${waveCall}`;
     const text = document.getElementById('codeOutput').textContent;
     navigator.clipboard.writeText(text).then(() => {
       const btn = document.getElementById('copyBtn');
-      btn.textContent = 'コピー完了!';
+      btn.textContent = 'コピー完了';
       btn.classList.add('copied');
       setTimeout(() => {
         btn.textContent = 'コードをコピー';
