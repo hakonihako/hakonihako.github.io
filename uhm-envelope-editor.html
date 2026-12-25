@@ -411,10 +411,15 @@ function evalSegmentCurve(u, type) {
     ctx.strokeStyle = '#38bdf8';
     ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
 
-    ctx.beginPath();
     const zeroY = toY(clamp(0, yMin, yMax));
-    ctx.moveTo(toX(points[0].t), zeroY);
-    ctx.lineTo(toX(points[0].t), toY(points[0].l));
+    const startX = toX(points[0].t);
+    const startY = toY(points[0].l);
+    const endY = toY(points[segCount].l);
+
+    // 1. 波形の輪郭線（終端レベルから始点レベルへの周期エッジを含む）
+    ctx.beginPath();
+    ctx.moveTo(startX, endY);
+    ctx.lineTo(startX, startY);
 
     for (let i = 0; i < segCount; i++) {
       const p0 = points[i];
@@ -435,10 +440,12 @@ function evalSegmentCurve(u, type) {
     }
     ctx.stroke();
 
-    // Fill under curve
+    // 2. 波形の下側の塗りつぶし（ゼロライン基準で閉じる）
     ctx.lineTo(toX(points[segCount].t), zeroY);
+    ctx.lineTo(startX, zeroY);
     ctx.closePath();
     ctx.fill();
+
 
     // Control Points
     for (let i = 0; i <= segCount; i++) {
