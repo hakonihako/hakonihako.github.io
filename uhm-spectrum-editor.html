@@ -290,19 +290,25 @@
 
     <div class="control-group">
       <label for="presetSelect">プリセット:</label>
-      <select id="presetSelect">
-        <option value="">-- 選択 --</option>
-        <option value="normalSquare">ノーマル矩形波 (Normal Square / log 1/n)</option>
-        <option value="catEarSquare">猫耳矩形波 (Cat-Ear Square / exp急減衰)</option>
-        <option value="triangle">三角波 (Triangle / 1/n² + 3,7,11次反転)</option>
-        <option value="pwm25">PWM 25% パルス波 (Duty 25% / コサイン補償)</option>
-        <option value="pwm125">PWM 12.5% 細パルス波 (Duty 12.5% / コサイン補償)</option>
-        <option value="fundAnd2nd">基音 + 2次倍音 (1:1)</option>
-        <option value="sawRoll">ノコギリ波風ロールオフ (1/n)</option>
-        <option value="formant">フォルマント山型 (Bandpass)</option>
-        <option value="hollow">奇数倍音強調・谷型</option>
-        <option value="superFund">基音ブースト (L1=16相対比)</option>
-      </select>
+
+<select id="presetSelect">
+  <option value="">-- 選択 --</option>
+  <option value="normalSquare">ノーマル矩形波 (Normal Square / log 1/n)</option>
+  <option value="catEarSquare">猫耳矩形波 (Cat-Ear Square / exp急減衰)</option>
+  <option value="triangle">三角波 (Triangle / 1/n² + 3,7,11次反転)</option>
+  <option value="pwm25">PWM 25% パルス波 (Duty 25% / コサイン補償)</option>
+  <option value="pwm125">PWM 12.5% 細パルス波 (Duty 12.5% / コサイン補償)</option>
+  <option value="fundAnd2nd">基音 + 2次倍音 (1:1)</option>
+  <option value="sawRoll">ノコギリ波風ロールオフ (1/n)</option>
+  <option value="formant">フォルマント山型 (Bandpass)</option>
+  <option value="vocalA">ボーカル「アー」フォルマント (Quadric 2峰)</option>
+  <option value="vocalI">デュアル・フォルマント「イー」 (中域ノッチ)</option>
+  <option value="brassWarm">リード・ブラス風スロープ (Exp中域重視)</option>
+  <option value="organDrawbar">ドローバー・オルガン (888000008風)</option>
+  <option value="hollow">奇数倍音強調・谷型</option>
+  <option value="superFund">基音ブースト (L1=16相対比)</option>
+</select>
+
     </div>
   </div>
 
@@ -887,6 +893,7 @@
     }
   });
 
+  //プリセットここから
   document.getElementById('presetSelect').addEventListener('change', function(e) {
     var val = e.target.value;
     if (!val) return;
@@ -995,6 +1002,66 @@
         { t: Math.min(maxHarmonic, center * 1.8), l: 0.0 },
         { t: maxHarmonic, l: 0.0 }
       ];
+    } else if (val === 'vocalA') {
+      // Vocal "Ah" formant: fundamental + smooth quadric S-curve peak around 6th-8th harmonic
+      segCount = 6;
+      curve = 'quadric';
+      harmonicFilter = 'all';
+      phaseMode = 'zero';
+      points = [
+        { t: 0.0, l: 1.0 },
+        { t: 1.0, l: 1.0 },
+        { t: 3.0, l: 0.18 },
+        { t: 7.0, l: 0.72 },
+        { t: 12.0, l: 0.12 },
+        { t: 18.0, l: 0.22 },
+        { t: Math.max(26.0, maxHarmonic), l: 0.0 }
+      ];
+    } else if (val === 'vocalI') {
+      // Vocal "Ee" formant: strong low harmonics + deep mid notch + high harmonic peak
+      segCount = 6;
+      curve = 'quadric';
+      harmonicFilter = 'all';
+      phaseMode = 'zero';
+      var hiPeak = Math.max(12, Math.round(maxHarmonic * 0.55));
+      points = [
+        { t: 0.0, l: 1.0 },
+        { t: 2.0, l: 0.85 },
+        { t: 4.0, l: 0.04 },
+        { t: Math.max(8, hiPeak - 5), l: 0.04 },
+        { t: hiPeak, l: 0.65 },
+        { t: Math.min(maxHarmonic, hiPeak + 6), l: 0.05 },
+        { t: maxHarmonic, l: 0.0 }
+      ];
+    } else if (val === 'brassWarm') {
+      // Warm brass / analog lead: punchy 2nd-3rd harmonics with exponential rolloff
+      segCount = 4;
+      curve = 'exponential';
+      harmonicFilter = 'all';
+      phaseMode = 'zero';
+      points = [
+        { t: 0.0, l: 0.85 },
+        { t: 2.0, l: 1.0 },
+        { t: 4.0, l: 0.75 },
+        { t: Math.max(16.0, maxHarmonic * 0.85), l: 0.08 },
+        { t: maxHarmonic + 0.5, l: 0.0 }
+      ];
+    } else if (val === 'organDrawbar') {
+      // Tonewheel organ style (1st, 2nd, 3rd strong + upper sparkle at 8th)
+      segCount = 7;
+      curve = 'linear';
+      harmonicFilter = 'all';
+      phaseMode = 'zero';
+      points = [
+        { t: 0.0, l: 1.0 },
+        { t: 3.1, l: 1.0 },
+        { t: 3.1, l: 0.0 },
+        { t: 7.9, l: 0.0 },
+        { t: 8.0, l: 0.85 },
+        { t: 8.1, l: 0.0 },
+        { t: maxHarmonic, l: 0.0 },
+        { t: maxHarmonic + 0.5, l: 0.0 }
+      ];
     } else if (val === 'hollow') {
       segCount = 6;
       curve = 'linear';
@@ -1027,9 +1094,10 @@
     document.getElementById('harmonicFilter').value = harmonicFilter;
     document.getElementById('phaseMode').value = phaseMode;
     updateCodeAndTable();
-    // 同じプリセットを何度でも選び直せるように選択状態をリセット
+    // 同じプリセットを呼び出せる様に際選択リセット
     e.target.value = '';
   });
+//プリセットここまで
 
   document.getElementById('copyBtn').addEventListener('click', function() {
     var text = document.getElementById('codeOutput').textContent;
