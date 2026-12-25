@@ -765,7 +765,9 @@ function evalSegmentCurve(u, type) {
             var newDt = Math.max(0, parseFloat(e.target.value) || 0);
             var diff = newDt - (points[idx].t - points[idx - 1].t);
             for (var j = idx; j <= segCount; j++) {
-              points[j].t = Math.max(0, points[j].t + diff);
+              // 前のポイントの t を下回らないように制限して逆転を防ぐ
+              var minAllowedT = points[j - 1].t;
+              points[j].t = Math.max(minAllowedT, points[j].t + diff);
             }
             updateCodeAndTable();
           });
@@ -822,7 +824,19 @@ function evalSegmentCurve(u, type) {
   });
 
   document.getElementById('maxHarmonic').addEventListener('change', function(e) {
-    maxHarmonic = parseInt(e.target.value, 10);
+    var oldMax = maxHarmonic;
+    var newMax = parseInt(e.target.value, 10);
+    maxHarmonic = newMax;
+
+    // 終端が旧表示倍音数付近まで使われていた場合、新しい表示倍音数にスケーリング追従させる
+    var currentEndT = points[segCount].t;
+    if (oldMax > 0 && currentEndT >= oldMax - 1) {
+      var ratio = newMax / oldMax;
+      for (var i = 0; i <= segCount; i++) {
+        points[i].t = points[i].t * ratio;
+      }
+    }
+
     updateCodeAndTable();
   });
 
@@ -1008,6 +1022,8 @@ function evalSegmentCurve(u, type) {
     document.getElementById('harmonicFilter').value = harmonicFilter;
     document.getElementById('phaseMode').value = phaseMode;
     updateCodeAndTable();
+    // 同じプリセットを何度でも選び直せるように選択状態をリセット
+    e.target.value = '';
   });
 
   document.getElementById('copyBtn').addEventListener('click', function() {
