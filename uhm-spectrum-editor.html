@@ -280,9 +280,9 @@
     <div class="control-group">
       <label for="phaseMode">位相 (Phase 0-indexed):</label>
       <select id="phaseMode">
-        <option value="none">指定なし (デフォルト)</option>
+        <option value="none">指定なし (デフォルト / 0基準)</option>
         <option value="zero" selected>Phase "0" (全倍音サイン基準)</option>
-        <option value="cosComp">φ_k - (index+1)*φ_1 線形位相補償 (コサイン化)</option>
+        <option value="cosComp">Phase "0.5*pi*(1-(index+1))" (線形位相補償・コサイン化)</option>
         <option value="invertEven">select((index % 2 == 1), pi, 0) (偶数次反転)</option>
         <option value="triangleAlt">select(((index + 1) % 4 == 3), pi, 0) (三角波 3,7,11次反転)</option>
       </select>
