@@ -674,76 +674,7 @@ ${waveCall}`;
     }
   });
 
-  document.getElementById('presetSelect').addEventListener('change', (e) => {
-    const val = e.target.value;
-    if (!val) return;
-
-    let targetYRange = 'unipolar';
-
-    if (val === 'maxPeaks') {
-      segCount = 8;
-      curve = 'linear';
-      targetYRange = 'unipolar';
-      points = [
-        { t: 0.000, l: 0 }, { t: 0.125, l: 1 }, { t: 0.250, l: 0 },
-        { t: 0.375, l: 1 }, { t: 0.500, l: 0 }, { t: 0.625, l: 1 },
-        { t: 0.750, l: 0 }, { t: 0.875, l: 1 }, { t: 1.000, l: 0 }
-      ];
-    } else if (val === 'maxPeaksFixed') {
-      segCount = 8;
-      curve = 'linear';
-      targetYRange = 'unipolar';
-      points = [
-        { t: 0.000, l: 0 }, { t: 0.125, l: 1 }, { t: 0.250, l: 0 },
-        { t: 0.375, l: 1 }, { t: 0.500, l: 0 }, { t: 0.625, l: 1 },
-        { t: 0.750, l: 0 }, { t: 0.875, l: 1 }, { t: 1.000, l: 0 }
-      ];
-    } else if (val === 'triangle') {
-      segCount = 2;
-      curve = 'linear';
-      targetYRange = 'unipolar';
-      points = [
-        { t: 0.0, l: 0 }, { t: 0.5, l: 1 }, { t: 1.0, l: 0 }
-      ];
-    } else if (val === 'trapezoid') {
-      segCount = 4;
-      curve = 'linear';
-      targetYRange = 'unipolar';
-      points = [
-        { t: 0.00, l: 0 }, { t: 0.25, l: 1 }, { t: 0.50, l: 1 },
-        { t: 0.75, l: 0 }, { t: 1.00, l: 0 }
-      ];
-    } else if (val === 'stepPulse') {
-      segCount = 6;
-      curve = 'linear';
-      targetYRange = 'unipolar';
-      points = [
-        { t: 0.0, l: 0 }, { t: 0.25, l: 0 }, { t: 0.25, l: 1 },
-        { t: 0.5, l: 1 }, { t: 0.5, l: 0 }, { t: 0.75, l: 0 }, { t: 1.0, l: 1 }
-      ];
-    } else if (val === 'decay') {
-      segCount = 2;
-      curve = 'exponential';
-      targetYRange = 'unipolar';
-      points = [
-        { t: 0.0, l: 0 }, { t: 0.05, l: 1 }, { t: 1.0, l: 0 }
-      ];
-    } else if (val === 'asymmetric') {
-      segCount = 8;
-      curve = 'exponential';
-      targetYRange = 'unipolar';
-      points = [
-        { t: 0.000, l: 0.0 }, { t: 0.250, l: 0.8 }, { t: 0.250, l: 0.0 },
-        { t: 0.375, l: 0.7 }, { t: 0.475, l: 0.0 }, { t: 0.575, l: 0.5 },
-        { t: 0.675, l: 0.0 }, { t: 0.800, l: 0.5 }, { t: 1.000, l: 0.0 }
-      ];
-    }
-
-    document.getElementById('segCount').value = segCount;
-    document.getElementById('curveSelect').value = curve;
-    setYRange(targetYRange);
-    e.target.value = '';
-  });
+  
 
   document.getElementById('copyBtn').addEventListener('click', () => {
     const text = document.getElementById('codeOutput').textContent;
