@@ -398,7 +398,7 @@
 
 function evalSegmentCurve(u, type) {
     // u in [0, 1]
-    const k = 1.2; // k = 1.0 〜 1.2 にすると実機の緩やかな反りと一致します
+    const k = 1.25; // k = 1.0 〜 1.3 にすると実機の緩やかな反りと一致します
 
     if (type === 'exponential') {
       return (1 - Math.exp(-k * u)) / (1 - Math.exp(-k));
