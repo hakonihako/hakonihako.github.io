@@ -422,23 +422,30 @@
   }
 
   function evalEnvAt(x) {
-    if (x <= points[0].t) return points[0].l;
-    if (x >= points[segCount].t) return points[segCount].l;
+    if (x < points[0].t) return points[0].l;
+    if (x > points[segCount].t) return points[segCount].l;
+
+    var matched = false;
+    var result = points[0].l;
 
     for (var i = 0; i < segCount; i++) {
       var p0 = points[i];
       var p1 = points[i + 1];
-      if (x >= p0.t && x <= p1.t) {
+      if (x >= p0.t - 1e-7 && x <= p1.t + 1e-7) {
         var dt = p1.t - p0.t;
         if (dt <= 1e-7) {
-          return p1.l;
+          // T=0 の垂直ステップは同じ時刻の最終到着レベルで上書きする
+          result = p1.l;
+        } else {
+          var u = clamp((x - p0.t) / dt, 0, 1);
+          var shapedU = evalSegmentCurve(u, curve);
+          result = p0.l + (p1.l - p0.l) * shapedU;
         }
-        var u = (x - p0.t) / dt;
-        var shapedU = evalSegmentCurve(u, curve);
-        return p0.l + (p1.l - p0.l) * shapedU;
+        matched = true;
       }
     }
-    return points[segCount].l;
+
+    return matched ? result : points[segCount].l;
   }
 
   function getHarmonicAmp(k) {
