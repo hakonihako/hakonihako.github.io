@@ -745,19 +745,6 @@ ${waveCall}`;
     e.target.value = '';
   });
 
-  // ① 先にDOMのセグメント数・カーブを確定
-  document.getElementById('segCount').value = segCount;
-  document.getElementById('curveSelect').value = curve;
-
-  // ② データが揃った状態でY軸レンジとテーブル・描画を更新
-  setYRange(targetYRange);
-  updateCodeAndTable();
-
-  // ③ 同じプリセットを何度でも選び直せるように選択状態をリセット
-  e.target.value = '';
-});
-
-
   document.getElementById('copyBtn').addEventListener('click', () => {
     const text = document.getElementById('codeOutput').textContent;
     navigator.clipboard.writeText(text).then(() => {
