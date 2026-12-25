@@ -345,7 +345,7 @@
     draw();
   }
 
-function evalSegmentCurve(u, type) {
+  function evalSegmentCurve(u, type) {
     // u in [0, 1]
     const k = 1.25; // k = 1.0 〜 1.3 にすると実機の緩やかな反りと一致します
 
@@ -354,7 +354,9 @@ function evalSegmentCurve(u, type) {
     } else if (type === 'logarithmic') {
       return (Math.exp(k * u) - 1) / (Math.exp(k) - 1);
     } else if (type === 'quadric') {
-      return 1 - (1 - u) * (1 - u);
+      return u < 0.5
+        ? 2 * u * u
+        : 1 - Math.pow(-2 * u + 2, 2) / 2;
     }
     return u;
   }
