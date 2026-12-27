@@ -309,7 +309,8 @@
   <option value="pwm25">PWM 25% パルス波 (Duty 25% / コサイン補償)</option>
   <option value="pwm125">PWM 12.5% 細パルス波 (Duty 12.5% / コサイン補償)</option>
   <option value="fundAnd2nd">基音 + 2次倍音 (1:1)</option>
-  <option value="sawRoll">ノコギリ波風ロールオフ (1/n)</option>
+  <option value="sawRoll">ノコギリ波風ロールオフ (簡易Exp)</option>
+  <option value="sawPrecise">精密ノコギリ波 (1/n オクターブ近似)</option>
   <option value="formant">フォルマント山型 (Bandpass)</option>
   <option value="vocalA">ボーカル「アー」フォルマント (Quadric 2峰)</option>
   <option value="vocalI">デュアル・フォルマント「イー」 (中域ノッチ)</option>
@@ -1023,6 +1024,22 @@
         { t: 1.0, l: 1.0 },
         { t: 32.0, l: 0.05 },
         { t: 32.5, l: 0.0 }
+      ];
+    } else if (val === 'sawPrecise') {
+      // オクターブ刻み (1, 2, 4, 8, 16, 32) で 1/n を精密に近似するノコギリ波
+      maxHarmonic = 32;
+      segCount = 6;
+      curve = 'exponential';
+      harmonicFilter = 'all';
+      phaseMode = 'none';
+      points = [
+        { t: 0.0, l: 1.0 },
+        { t: 1.0, l: 1.0 },
+        { t: 2.0, l: 0.5 },
+        { t: 4.0, l: 0.25 },
+        { t: 8.0, l: 0.125 },
+        { t: 16.0, l: 0.0625 },
+        { t: 32.0, l: 0.0313 }
       ];
     } else if (val === 'formant') {
       maxHarmonic = 32;
