@@ -915,6 +915,7 @@
     if (!val) return;
     if (val === 'normalSquare') {
       // Logarithmic 1/n approximation verified on UHM hardware
+      maxHarmonic = 32;
       segCount = 6;
       curve = 'exponential';
       harmonicFilter = 'oddOnly';
@@ -1105,6 +1106,7 @@
         { t: 2.2, l: 0.0 }
       ];
     }
+    document.getElementById('maxHarmonic').value = maxHarmonic;
     document.getElementById('segCount').value = segCount;
     document.getElementById('curveSelect').value = curve;
     document.getElementById('harmonicFilter').value = harmonicFilter;
