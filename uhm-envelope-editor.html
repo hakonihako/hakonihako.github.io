@@ -771,10 +771,10 @@ ${waveCall}`;
     const text = document.getElementById('codeOutput').textContent;
     navigator.clipboard.writeText(text).then(() => {
       const btn = document.getElementById('copyBtn');
-      btn.textContent = 'コピー完了';
+      btn.textContent = 'Copied!';
       btn.classList.add('copied');
       setTimeout(() => {
-        btn.textContent = 'コードをコピー';
+        btn.textContent = 'codeをCopy';
         btn.classList.remove('copied');
       }, 1500);
     });
