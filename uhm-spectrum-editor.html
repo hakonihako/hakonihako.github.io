@@ -913,7 +913,7 @@
     var endT = Math.max(8, maxHarmonic);
 
     if (val === 'normalSquare') {
-      // Logarithmic 1/n approximation verified on UHM hardware
+      maxHarmonic = 32;
       segCount = 6;
       curve = 'exponential';
       harmonicFilter = 'oddOnly';
