@@ -942,6 +942,7 @@
       ];
     } else if (val === 'triangle') {
       // 1/n^2 rolloff on odd harmonics + 3, 7, 11... harmonics inverted by pi
+      maxHarmonic = 16;
       segCount = 5;
       curve = 'exponential';
       harmonicFilter = 'oddOnly';
