@@ -953,6 +953,21 @@
         { t: t4, l: parseFloat((1.0 / (t4 * t4)).toFixed(4)) },
         { t: endT, l: 0.001 }
       ];
+    } else if (val === 'trapezoid') {
+      // 台形波：3次倍音まではやや強く残し、5次以降を指数カーブで急に減衰させる
+      maxHarmonic = 32;
+      segCount = 5;
+      curve = 'exponential';
+      harmonicFilter = 'oddOnly';
+      phaseMode = 'zero';
+      points = [
+        { t: 0.0, l: 1.0 },
+        { t: 1.0, l: 1.0 },
+        { t: 3.0, l: 0.28 },
+        { t: 5.0, l: 0.08 },
+        { t: 9.0, l: 0.015 },
+        { t: Math.max(17.0, maxHarmonic), l: 0.0 }
+      ];
     } else if (val === 'pwm25') {
       // Duty 25% pulse: 4n harmonics removed + linear cosine phase compensation
       segCount = 6;
