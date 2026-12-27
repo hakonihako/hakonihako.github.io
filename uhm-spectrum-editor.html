@@ -305,6 +305,7 @@
   <option value="normalSquare">ノーマル矩形波 (Normal Square / log 1/n)</option>
   <option value="catEarSquare">猫耳矩形波 (Cat-Ear Square / exp急減衰)</option>
   <option value="triangle">三角波 (Triangle / 1/n² + 3,7,11次反転)</option>
+  <option value="trapezoid">台形波 (Trapezoid / 奇数倍音 + 緩やかな角丸め)</option>
   <option value="pwm25">PWM 25% パルス波 (Duty 25% / コサイン補償)</option>
   <option value="pwm125">PWM 12.5% 細パルス波 (Duty 12.5% / コサイン補償)</option>
   <option value="fundAnd2nd">基音 + 2次倍音 (1:1)</option>
@@ -954,6 +955,21 @@
         { t: 5.0, l: 0.04 },
         { t: 9.0, l: 0.0123 },
         { t: Math.max(17.0, maxHarmonic), l: 0.001 }
+      ];
+    } else if (val === 'trapezoid') {
+      // 台形波：3次倍音まではやや強く残し、5次以降を指数カーブで急に減衰させる
+      maxHarmonic = 32;
+      segCount = 5;
+      curve = 'exponential';
+      harmonicFilter = 'oddOnly';
+      phaseMode = 'zero';
+      points = [
+        { t: 0.0, l: 1.0 },
+        { t: 1.0, l: 1.0 },
+        { t: 3.0, l: 0.28 },
+        { t: 5.0, l: 0.08 },
+        { t: 9.0, l: 0.015 },
+        { t: Math.max(17.0, maxHarmonic), l: 0.0 }
       ];
     } else if (val === 'pwm25') {
       // Duty 25% pulse: 4n harmonics removed + linear cosine phase compensation
