@@ -910,48 +910,48 @@
   document.getElementById('presetSelect').addEventListener('change', function(e) {
     var val = e.target.value;
     if (!val) return;
-    var endT = Math.max(8, maxHarmonic);
 
     if (val === 'normalSquare') {
       maxHarmonic = 32;
       segCount = 6;
       curve = 'exponential';
       harmonicFilter = 'oddOnly';
-      phaseMode = 'zero';
+      phaseMode = 'none';
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.0, l: 1.0 },
         { t: 3.0, l: 0.3333 },
         { t: 5.0, l: 0.2 },
-        { t: Math.min(9.0, endT * 0.6), l: parseFloat((1.0 / Math.min(9.0, endT * 0.6)).toFixed(4)) },
-        { t: Math.min(17.0, endT * 0.85), l: parseFloat((1.0 / Math.min(17.0, endT * 0.85)).toFixed(4)) },
-        { t: endT, l: parseFloat((1.0 / endT).toFixed(4)) }
+        { t: 9.0, l: 0.1111 },
+        { t: 17.0, l: 0.0588 },
+        { t: 32.0, l: 0.0313 }
       ];
     } else if (val === 'catEarSquare') {
+      maxHarmonic = 32;
       segCount = 3;
       curve = 'exponential';
       harmonicFilter = 'oddOnly';
-      phaseMode = 'zero';
+      phaseMode = 'none';
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.0, l: 1.0 },
-        { t: endT, l: 0.03 },
-        { t: endT + 0.5, l: 0.0 }
+        { t: 32.0, l: 0.03 },
+        { t: 32.5, l: 0.0 }
       ];
     } else if (val === 'triangle') {
       // 1/n^2 rolloff on odd harmonics + 3, 7, 11... harmonics inverted by pi
+      maxHarmonic = 16;
       segCount = 5;
       curve = 'exponential';
       harmonicFilter = 'oddOnly';
       phaseMode = 'triangleAlt';
-      var t4 = Math.min(9.0, endT * 0.75);
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.0, l: 1.0 },
         { t: 3.0, l: 0.1111 },
         { t: 5.0, l: 0.04 },
-        { t: t4, l: parseFloat((1.0 / (t4 * t4)).toFixed(4)) },
-        { t: endT, l: 0.001 }
+        { t: 9.0, l: 0.0123 },
+        { t: 16.0, l: 0.001 }
       ];
     } else if (val === 'trapezoid') {
       // 台形波：3次倍音まではやや強く残し、5次以降を指数カーブで急に減衰させる
@@ -959,50 +959,48 @@
       segCount = 5;
       curve = 'exponential';
       harmonicFilter = 'oddOnly';
-      phaseMode = 'zero';
+      phaseMode = 'none';
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.0, l: 1.0 },
         { t: 3.0, l: 0.28 },
         { t: 5.0, l: 0.08 },
         { t: 9.0, l: 0.015 },
-        { t: Math.max(17.0, maxHarmonic), l: 0.0 }
+        { t: 32.0, l: 0.0 }
       ];
     } else if (val === 'pwm25') {
       // Duty 25% pulse: 4n harmonics removed + linear cosine phase compensation
+      maxHarmonic = 32;
       segCount = 6;
       curve = 'logarithmic';
       harmonicFilter = 'pwm25';
       phaseMode = 'cosComp';
-      var p4 = Math.min(6.0, endT * 0.55);
-      var p5 = Math.min(11.0, endT * 0.8);
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.0, l: 1.0 },
         { t: 2.0, l: 0.7071 },
         { t: 3.0, l: 0.3333 },
-        { t: p4, l: 0.2357 },
-        { t: p5, l: 0.0909 },
-        { t: endT, l: parseFloat((1.0 / endT).toFixed(4)) }
+        { t: 6.0, l: 0.2357 },
+        { t: 11.0, l: 0.0909 },
+        { t: 32.0, l: 0.0313 }
       ];
     } else if (val === 'pwm125') {
       // Duty 12.5% narrow pulse: 8n harmonics removed + linear cosine phase compensation
+      maxHarmonic = 32;
       segCount = 5;
       curve = 'logarithmic';
       harmonicFilter = 'pwm125';
       phaseMode = 'cosComp';
-      var q2 = Math.min(4.0, endT * 0.4);
-      var q3 = Math.min(7.0, endT * 0.65);
-      var q4 = Math.min(12.0, endT * 0.85);
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.0, l: 1.0 },
-        { t: q2, l: 0.65 },
-        { t: q3, l: 0.1429 },
-        { t: q4, l: 0.21 },
-        { t: endT, l: 0.04 }
+        { t: 4.0, l: 0.65 },
+        { t: 7.0, l: 0.1429 },
+        { t: 12.0, l: 0.21 },
+        { t: 32.0, l: 0.04 }
       ];
     } else if (val === 'fundAnd2nd') {
+      maxHarmonic = 8;
       segCount = 4;
       curve = 'linear';
       harmonicFilter = 'all';
@@ -1015,81 +1013,83 @@
         { t: 2.1, l: 0.0 }
       ];
     } else if (val === 'sawRoll') {
+      maxHarmonic = 32;
       segCount = 3;
       curve = 'exponential';
       harmonicFilter = 'all';
-      phaseMode = 'zero';
+      phaseMode = 'none';
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.0, l: 1.0 },
-        { t: endT, l: 0.05 },
-        { t: endT + 0.5, l: 0.0 }
+        { t: 32.0, l: 0.05 },
+        { t: 32.5, l: 0.0 }
       ];
     } else if (val === 'formant') {
+      maxHarmonic = 32;
       segCount = 4;
       curve = 'quadric';
       harmonicFilter = 'all';
-      phaseMode = 'zero';
-      var center = Math.max(4, Math.round(endT * 0.35));
+      phaseMode = 'none';
       points = [
         { t: 0.0, l: 0.8 },
         { t: 1.2, l: 0.1 },
-        { t: center, l: 1.0 },
-        { t: Math.min(endT, center * 1.8), l: 0.0 },
-        { t: endT, l: 0.0 }
+        { t: 11.0, l: 1.0 },
+        { t: 20.0, l: 0.0 },
+        { t: 32.0, l: 0.0 }
       ];
     } else if (val === 'vocalA') {
-      // Vocal "Ah" formant: fundamental + smooth quadric S-curve peak around 6th-8th harmonic
+      // Vocal "Ah" formant: fundamental + smooth quadric peak around 6th-8th harmonic
+      maxHarmonic = 32;
       segCount = 6;
       curve = 'quadric';
       harmonicFilter = 'all';
-      phaseMode = 'zero';
-      var s = endT / 32;
+      phaseMode = 'none';
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.0, l: 1.0 },
-        { t: Math.max(2.0, 3.0 * s), l: 0.18 },
-        { t: Math.max(3.5, 7.0 * s), l: 0.72 },
-        { t: Math.max(5.0, 12.0 * s), l: 0.12 },
-        { t: Math.max(6.5, 18.0 * s), l: 0.22 },
-        { t: endT, l: 0.0 }
+        { t: 3.0, l: 0.18 },
+        { t: 7.0, l: 0.72 },
+        { t: 12.0, l: 0.12 },
+        { t: 18.0, l: 0.22 },
+        { t: 32.0, l: 0.0 }
       ];
     } else if (val === 'vocalI') {
       // Vocal "Ee" formant: strong low harmonics + deep mid notch + high harmonic peak
+      maxHarmonic = 32;
       segCount = 6;
       curve = 'quadric';
       harmonicFilter = 'all';
-      phaseMode = 'zero';
-      var hiPeak = Math.max(6, Math.round(endT * 0.55));
+      phaseMode = 'none';
       points = [
         { t: 0.0, l: 1.0 },
-        { t: Math.min(2.0, endT * 0.2), l: 0.85 },
-        { t: Math.min(4.0, endT * 0.35), l: 0.04 },
-        { t: Math.max(4.5, hiPeak - 2), l: 0.04 },
-        { t: hiPeak, l: 0.65 },
-        { t: Math.min(endT, hiPeak + 2), l: 0.05 },
-        { t: endT, l: 0.0 }
+        { t: 2.0, l: 0.85 },
+        { t: 4.0, l: 0.04 },
+        { t: 13.0, l: 0.04 },
+        { t: 18.0, l: 0.65 },
+        { t: 24.0, l: 0.05 },
+        { t: 32.0, l: 0.0 }
       ];
     } else if (val === 'brassWarm') {
       // Warm brass / analog lead: punchy 2nd-3rd harmonics with exponential rolloff
+      maxHarmonic = 32;
       segCount = 4;
       curve = 'exponential';
       harmonicFilter = 'all';
-      phaseMode = 'zero';
+      phaseMode = 'none';
       points = [
         { t: 0.0, l: 0.85 },
         { t: 2.0, l: 1.0 },
-        { t: Math.min(4.0, endT * 0.5), l: 0.75 },
-        { t: endT * 0.85, l: 0.08 },
-        { t: endT + 0.5, l: 0.0 }
+        { t: 4.0, l: 0.75 },
+        { t: 27.0, l: 0.08 },
+        { t: 32.5, l: 0.0 }
       ];
     } else if (val === 'organDrawbar') {
       // Tonewheel organ style (1st, 2nd, 3rd strong + upper sparkle at 8th)
+      maxHarmonic = 16;
       segCount = 7;
       curve = 'linear';
       harmonicFilter = 'all';
-      phaseMode = 'zero';
-      var organEnd = Math.max(8.2, endT);
+      phaseMode = 'none';
       points = [
         { t: 0.0, l: 1.0 },
         { t: 3.1, l: 1.0 },
@@ -1097,14 +1097,15 @@
         { t: 7.9, l: 0.0 },
         { t: 8.0, l: 0.85 },
         { t: 8.1, l: 0.0 },
-        { t: organEnd, l: 0.0 },
-        { t: organEnd + 0.5, l: 0.0 }
+        { t: 16.0, l: 0.0 },
+        { t: 16.5, l: 0.0 }
       ];
     } else if (val === 'hollow') {
+      maxHarmonic = 16;
       segCount = 6;
       curve = 'linear';
       harmonicFilter = 'all';
-      phaseMode = 'zero';
+      phaseMode = 'none';
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.1, l: 1.0 },
@@ -1115,10 +1116,11 @@
         { t: 6.0, l: 0.0 }
       ];
     } else if (val === 'superFund') {
+      maxHarmonic = 8;
       segCount = 4;
       curve = 'linear';
       harmonicFilter = 'all';
-      phaseMode = 'zero';
+      phaseMode = 'none';
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.1, l: 16.0 },
