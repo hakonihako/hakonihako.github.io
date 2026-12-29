@@ -417,7 +417,7 @@
 
   function evalSegmentCurve(u, type) {
     // u in [0, 1]
-    const k = 1.25;
+    const k = 1.27;
 
     if (type === 'exponential') {
       return (1 - Math.exp(-k * u)) / (1 - Math.exp(-k));
