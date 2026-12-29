@@ -291,7 +291,9 @@
       <select id="phaseMode">
         <option value="none" selected>指定なし (デフォルト / 0基準)</option>
         <option value="zero">Phase "0" (全倍音サイン基準)</option>
-        <option value="cosComp">Phase lowest=0 "-0.5*pi" (線形位相補償・コサイン化)</option>
+        <option value="cosComp">Phase lowest=0 "-0.5*pi" (全倍音コサイン化)</option>
+        <option value="pwm25">Phase lowest=0 "-0.5*pi + 0.25*pi*(index+1)" (PWM 25%位相)</option>
+        <option value="pwm125">Phase lowest=0 "-0.5*pi + 0.125*pi*(index+1)" (PWM 12.5%位相)</option>
         <option value="invertEven">select((index % 2 == 1), pi, 0) (偶数次反転)</option>
         <option value="triangleAlt">select(((index + 1) % 4 == 3), pi, 0) (三角波 3,7,11次反転)</option>
       </select>
@@ -645,6 +647,10 @@
           var radOffset = 0;
           if (phaseMode === 'cosComp') {
             radOffset = -Math.PI / 2;
+          } else if (phaseMode === 'pwm25') {
+            radOffset = -Math.PI / 2 + 0.25 * Math.PI * hIdx;
+          } else if (phaseMode === 'pwm125') {
+            radOffset = -Math.PI / 2 + 0.125 * Math.PI * hIdx;
           } else if (phaseMode === 'invertEven') {
             if (hIdx % 2 === 0) radOffset = Math.PI;
           } else if (phaseMode === 'triangleAlt') {
@@ -726,6 +732,14 @@
       lines.push('// 基音(index=0)を含め全倍音をコサイン位相（-0.5*pi）に揃える');
       lines.push('Phase lowest=0 highest=1023 "-0.5*pi"');
       badgeText = 'All Cosine (-0.5*pi rad)';
+    } else if (phaseMode === 'pwm25') {
+      lines.push('// Duty 25% パルス波の立ち上がりを左端に揃える位相設定');
+      lines.push('Phase lowest=0 highest=1023 "-0.5*pi + 0.25*pi*(index+1)"');
+      badgeText = 'PWM 25% Phase';
+    } else if (phaseMode === 'pwm125') {
+      lines.push('// Duty 12.5% パルス波の立ち上がりを左端に揃える位相設定');
+      lines.push('Phase lowest=0 highest=1023 "-0.5*pi + 0.125*pi*(index+1)"');
+      badgeText = 'PWM 12.5% Phase';
     } else if (phaseMode === 'invertEven') {
       lines.push('// 0-indexed の Phase で奇数 index（＝偶数次倍音）を pi 反転');
       lines.push('Phase lowest=0 highest=1023 "select((index % 2 == 1), pi, 0)"');
@@ -970,35 +984,36 @@
         { t: 32.0, l: 0.0 }
       ];
     } else if (val === 'pwm25') {
-      // Duty 25% pulse: 4n harmonics removed + linear cosine phase compensation
-      maxHarmonic = 32;
+      // Duty 25% pulse: 4n harmonics removed + left-aligned PWM phase + 128 harmonics
+      maxHarmonic = 128;
       segCount = 6;
-      curve = 'logarithmic';
+      curve = 'exponential';
       harmonicFilter = 'pwm25';
-      phaseMode = 'cosComp';
+      phaseMode = 'pwm25';
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.0, l: 1.0 },
         { t: 2.0, l: 0.7071 },
         { t: 3.0, l: 0.3333 },
         { t: 6.0, l: 0.2357 },
-        { t: 11.0, l: 0.0909 },
-        { t: 32.0, l: 0.0313 }
+        { t: 14.0, l: 0.101 },
+        { t: 128.0, l: 0.008 }
       ];
     } else if (val === 'pwm125') {
-      // Duty 12.5% narrow pulse: 8n harmonics removed + linear cosine phase compensation
-      maxHarmonic = 32;
-      segCount = 5;
-      curve = 'logarithmic';
+      // Duty 12.5% narrow pulse: 8n harmonics removed + left-aligned PWM phase + 128 harmonics
+      maxHarmonic = 128;
+      segCount = 6;
+      curve = 'exponential';
       harmonicFilter = 'pwm125';
-      phaseMode = 'cosComp';
+      phaseMode = 'pwm125';
       points = [
         { t: 0.0, l: 1.0 },
         { t: 1.0, l: 1.0 },
-        { t: 4.0, l: 0.65 },
-        { t: 7.0, l: 0.1429 },
-        { t: 12.0, l: 0.21 },
-        { t: 32.0, l: 0.04 }
+        { t: 3.0, l: 0.785 },
+        { t: 6.0, l: 0.301 },
+        { t: 12.0, l: 0.212 },
+        { t: 28.0, l: 0.091 },
+        { t: 128.0, l: 0.008 }
       ];
     } else if (val === 'fundAnd2nd') {
       maxHarmonic = 8;
