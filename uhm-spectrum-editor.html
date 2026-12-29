@@ -238,7 +238,7 @@
 <div class="container">
   <header>
     <h1>u-he UHM Spectrum Visual Editor</h1>
-    <span class="badge">Triangle &amp; PWM Presets + Logarithmic Square / Ver 1.2.8</span>
+    <span class="badge">Triangle &amp; PWM Presets + Logarithmic Square / Ver 1.2.9</span>
   </header>
 
   <div class="controls-bar">
@@ -291,7 +291,7 @@
       <select id="phaseMode">
         <option value="none" selected>指定なし (デフォルト / 0基準)</option>
         <option value="zero">Phase "0" (全倍音サイン基準)</option>
-        <option value="cosComp">Phase "0.5*pi*(1-(index+1))" (線形位相補償・コサイン化)</option>
+        <option value="cosComp">Phase lowest=0 "-0.5*pi" (線形位相補償・コサイン化)</option>
         <option value="invertEven">select((index % 2 == 1), pi, 0) (偶数次反転)</option>
         <option value="triangleAlt">select(((index + 1) % 4 == 3), pi, 0) (三角波 3,7,11次反転)</option>
       </select>
@@ -368,7 +368,7 @@
   <div class="output-panel">
     <div class="output-header">
       <span>生成された UHM スクリプト</span>
-      <button class="copy-btn" id="copyBtn">コードをコピー</button>
+      <button class="copy-btn" id="copyBtn">codeをCopy</button>
     </div>
     <pre id="codeOutput"></pre>
   </div>
@@ -644,7 +644,7 @@
         if (amps[hIdx] > 0) {
           var radOffset = 0;
           if (phaseMode === 'cosComp') {
-            radOffset = (Math.PI / 2) * (1 - hIdx);
+            radOffset = -Math.PI / 2;
           } else if (phaseMode === 'invertEven') {
             if (hIdx % 2 === 0) radOffset = Math.PI;
           } else if (phaseMode === 'triangleAlt') {
@@ -720,19 +720,19 @@
 
     var badgeText = 'All Sine (0 rad)';
     if (phaseMode === 'zero') {
-      lines.push('Phase "0"');
+      lines.push('Phase lowest=0 highest=1023 "0"');
       badgeText = 'All Sine (0 rad)';
     } else if (phaseMode === 'cosComp') {
-      lines.push('// 基音(index=0)を0に保つ線形位相補償: φ_(index+1) - (index+1)*φ_1');
-      lines.push('Phase "0.5*pi - (index+1)*(0.5*pi)"');
-      badgeText = 'Linear Phase Comp (Cos)';
+      lines.push('// 基音(index=0)を含め全倍音をコサイン位相（-0.5*pi）に揃える');
+      lines.push('Phase lowest=0 highest=1023 "-0.5*pi"');
+      badgeText = 'All Cosine (-0.5*pi rad)';
     } else if (phaseMode === 'invertEven') {
       lines.push('// 0-indexed の Phase で奇数 index（＝偶数次倍音）を pi 反転');
-      lines.push('Phase "select((index % 2 == 1), pi, 0)"');
+      lines.push('Phase lowest=0 highest=1023 "select((index % 2 == 1), pi, 0)"');
       badgeText = 'Even Harmonics Inverted';
     } else if (phaseMode === 'triangleAlt') {
       lines.push('// 0-indexed の Phase で 3, 7, 11次倍音（(index+1) % 4 == 3）を pi 反転');
-      lines.push('Phase "select(((index + 1) % 4 == 3), pi, 0)"');
+      lines.push('Phase lowest=0 highest=1023 "select(((index + 1) % 4 == 3), pi, 0)"');
       badgeText = 'Triangle Alt Phase (3,7,11...)';
     } else {
       badgeText = 'Default Phase';
