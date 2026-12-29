@@ -648,9 +648,11 @@
           if (phaseMode === 'cosComp') {
             radOffset = -Math.PI / 2;
           } else if (phaseMode === 'pwm25') {
-            radOffset = -Math.PI / 2 + 0.25 * Math.PI * hIdx;
+            var signFlip25 = (Math.floor(hIdx * 0.25) % 2 === 1) ? Math.PI : 0;
+            radOffset = -Math.PI / 2 - 0.25 * Math.PI * hIdx + signFlip25;
           } else if (phaseMode === 'pwm125') {
-            radOffset = -Math.PI / 2 + 0.125 * Math.PI * hIdx;
+            var signFlip125 = (Math.floor(hIdx * 0.125) % 2 === 1) ? Math.PI : 0;
+            radOffset = -Math.PI / 2 - 0.125 * Math.PI * hIdx + signFlip125;
           } else if (phaseMode === 'invertEven') {
             if (hIdx % 2 === 0) radOffset = Math.PI;
           } else if (phaseMode === 'triangleAlt') {
@@ -733,13 +735,13 @@
       lines.push('Phase lowest=0 highest=1023 "-0.5*pi"');
       badgeText = 'All Cosine (-0.5*pi rad)';
     } else if (phaseMode === 'pwm25') {
-      lines.push('// Duty 25% パルス波の立ち上がりを左端に揃える位相設定');
-      lines.push('Phase lowest=0 highest=1023 "-0.5*pi + 0.25*pi*(index+1)"');
-      badgeText = 'PWM 25% Phase';
+      lines.push('// Duty 25% パルス波（左端揃え＋ローブごとのpi反転）');
+      lines.push('Phase lowest=0 highest=1023 "-0.5*pi - 0.25*pi*(index+1) + select((floor((index+1)*0.25) % 2 == 1), pi, 0)"');
+      badgeText = 'PWM 25% Phase (Sign-Flipped)';
     } else if (phaseMode === 'pwm125') {
-      lines.push('// Duty 12.5% パルス波の立ち上がりを左端に揃える位相設定');
-      lines.push('Phase lowest=0 highest=1023 "-0.5*pi + 0.125*pi*(index+1)"');
-      badgeText = 'PWM 12.5% Phase';
+      lines.push('// Duty 12.5% パルス波（左端揃え＋ローブごとのpi反転）');
+      lines.push('Phase lowest=0 highest=1023 "-0.5*pi - 0.125*pi*(index+1) + select((floor((index+1)*0.125) % 2 == 1), pi, 0)"');
+      badgeText = 'PWM 12.5% Phase (Sign-Flipped)';
     } else if (phaseMode === 'invertEven') {
       lines.push('// 0-indexed の Phase で奇数 index（＝偶数次倍音）を pi 反転');
       lines.push('Phase lowest=0 highest=1023 "select((index % 2 == 1), pi, 0)"');
